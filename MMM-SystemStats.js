@@ -54,6 +54,7 @@ Module.register("MMM-SystemStats", {
         this.timers = [];
         this.stats = {
             cpuUsage: "N/A",
+            loadAvg: null,
             cpuTemp: "N/A",
             cpuTempF: "N/A",
             usedRam: 0,
@@ -257,9 +258,14 @@ Module.register("MMM-SystemStats", {
                 cpuUsageWrapper.classList.add("align-right");
             }
             let titleCpu = document.createElement("div");
+            titleCpu.className = "cpu-summary";
             const cpuUsage = Number(this.stats.cpuUsage);
             const cpuLabel = Number.isFinite(cpuUsage) ? `${cpuUsage}%` : "N/A";
-            titleCpu.innerHTML = `CPU Usage: <strong>${cpuLabel}</strong>`;
+            const loadAvg = this.stats.loadAvg;
+            const loadLabel = Array.isArray(loadAvg) && loadAvg.length === 3 && loadAvg.every(Number.isFinite)
+                ? loadAvg.map((load) => load.toFixed(2)).join(" / ")
+                : "N/A";
+            titleCpu.innerHTML = `CPU Usage: <strong>${cpuLabel}</strong><span class="cpu-load" title="Load averages over 1, 5, and 15 minutes">Load: <strong>${loadLabel}</strong></span>`;
             let cpuBar = document.createElement("progress");
             cpuBar.value = Number.isFinite(cpuUsage) ? cpuUsage : 0;
             cpuBar.max = 100;
@@ -341,6 +347,7 @@ Module.register("MMM-SystemStats", {
     socketNotificationReceived: function(notification, payload) {
         if (notification === "CPU_USAGE") {
             this.stats.cpuUsage = payload.cpuUsage;
+            this.stats.loadAvg = payload.loadAvg;
             this.updateDom();
         }
         if (notification === "CPU_TEMP") {

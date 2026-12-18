@@ -65,8 +65,10 @@ module.exports = NodeHelper.create({
 
     getCpuUsage: function() {
         fs.readFile("/proc/stat", "utf8", (err, data) => {
+            const loadAvg = os.loadavg();
             if (err) {
                 console.error("Error reading /proc/stat:", err);
+                this.sendSocketNotification("CPU_USAGE", { cpuUsage: "N/A", loadAvg });
                 return;
             }
 
@@ -76,13 +78,14 @@ module.exports = NodeHelper.create({
 
             if (!Number.isFinite(idle) || !Number.isFinite(total)) {
                 console.error("Error parsing /proc/stat CPU values.");
+                this.sendSocketNotification("CPU_USAGE", { cpuUsage: "N/A", loadAvg });
                 return;
             }
 
             if (this.lastIdle === null || this.lastTotal === null) {
                 this.lastIdle = idle;
                 this.lastTotal = total;
-                this.sendSocketNotification("CPU_USAGE", { cpuUsage: "N/A" });
+                this.sendSocketNotification("CPU_USAGE", { cpuUsage: "N/A", loadAvg });
                 return;
             }
 
@@ -93,12 +96,12 @@ module.exports = NodeHelper.create({
             this.lastTotal = total;
 
             if (totalDiff <= 0) {
-                this.sendSocketNotification("CPU_USAGE", { cpuUsage: "N/A" });
+                this.sendSocketNotification("CPU_USAGE", { cpuUsage: "N/A", loadAvg });
                 return;
             }
 
             const cpuUsage = Math.max(0, Math.min(100, Math.round(100 * (1 - idleDiff / totalDiff))));
-            this.sendSocketNotification("CPU_USAGE", { cpuUsage });
+            this.sendSocketNotification("CPU_USAGE", { cpuUsage, loadAvg });
         });
     },
 
