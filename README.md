@@ -1,6 +1,8 @@
 # MMM-SystemStats
 
-A MagicMirror module that displays CPU usage, CPU temperature, memory usage, disk capacity, fan speed, and ping latency in real time.
+A MagicMirror module that displays CPU usage, load averages, CPU temperature, memory usage, disk capacity, fan speed, and ping latency in real time.
+
+The CPU usage line includes the 1-, 5-, and 15-minute load averages, separated from the usage percentage by a gap (for example, `CPU Usage: 23%    Load: 0.42 / 0.38 / 0.31`). Load values update with CPU usage and display two decimal places.
 
 ## Config Example
 
@@ -46,7 +48,7 @@ A MagicMirror module that displays CPU usage, CPU temperature, memory usage, dis
 | `diskMount` | `"/"` | Filesystem path to inspect with `df`, such as `/`, `/home`, or an external drive mount. |
 | `fanUpdateInterval` | `10000` | Fan tachometer polling interval in milliseconds. Values below `1000` are raised to `1000`. |
 | `fanHwmonPath` | `""` | Optional explicit `/sys/class/hwmon/.../fan*_input` path. When empty, the helper tries to discover a fan input automatically. |
-| `showCpuUsage` | `true` | Show or hide CPU usage. |
+| `showCpuUsage` | `true` | Show or hide CPU usage and load averages. |
 | `showCpuTempC` | `true` | Show or hide CPU temperature in Celsius. |
 | `showCpuTempF` | `true` | Show or hide CPU temperature in Fahrenheit. |
 | `tempThresholds` | see below | Temperatures (°C) at which the CPU temperature color changes. |
